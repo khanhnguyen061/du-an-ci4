@@ -1,0 +1,587 @@
+ERROR - 2026-12-15 13:38:16 --> Table 'users' already exists
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 331.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(331): mysqli->query('CREATE TABLE `users` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`name` VARCHAR(100) NULL,
+	`email` VARCHAR(100) NULL UNIQUE,
+	`password` VARCHAR(100) NOT NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_users` PRIMARY KEY(`id`)
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(928): CodeIgniter\Database\MySQLi\Connection->execute('CREATE TABLE `users` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`name` VARCHAR(100) NULL,
+	`email` VARCHAR(100) NULL UNIQUE,
+	`password` VARCHAR(100) NOT NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_users` PRIMARY KEY(`id`)
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci')
+ 3 SYSTEMPATH\Database\BaseConnection.php(845): CodeIgniter\Database\BaseConnection->simpleQuery('CREATE TABLE `users` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`name` VARCHAR(100) NULL,
+	`email` VARCHAR(100) NULL UNIQUE,
+	`password` VARCHAR(100) NOT NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_users` PRIMARY KEY(`id`)
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci')
+ 4 SYSTEMPATH\Database\Forge.php(574): CodeIgniter\Database\BaseConnection->query('CREATE TABLE `users` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`name` VARCHAR(100) NULL,
+	`email` VARCHAR(100) NULL UNIQUE,
+	`password` VARCHAR(100) NOT NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_users` PRIMARY KEY(`id`)
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci')
+ 5 APPPATH\Database\Migrations\2026-12-15-201010_CreateUsersTable.php(34): CodeIgniter\Database\Forge->createTable('users')
+ 6 SYSTEMPATH\Database\MigrationRunner.php(1024): CreateUsersTable->up()
+ 7 SYSTEMPATH\Database\MigrationRunner.php(202): CodeIgniter\Database\MigrationRunner->migrate('up', Object(stdClass))
+ 8 APPPATH\Controllers\Setup.php(13): CodeIgniter\Database\MigrationRunner->latest()
+ 9 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->index()
+10 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+11 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+12 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+13 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+14 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ERROR - 2026-12-15 14:54:33 --> Referencing column 'room_id' and referenced column 'id' in foreign key constraint 'bookings_room_id_foreign' are incompatible.
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 331.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(331): mysqli->query('CREATE TABLE `bookings` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`room_id` INT NOT NULL,
+	`user_id` INT NOT NULL,
+	`title` VARCHAR(150) NOT NULL,
+	`start_time` DATETIME NULL,
+	`end_time` DATETIME NULL,
+	`status` enum(\'pending\',\'approved\',\'cancelled\') NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_bookings` PRIMARY KEY(`id`),
+	CONSTRAINT `bookings_room_id_foreign` FOREIGN KEY (`room_id`) REFERENCES `rooms`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+	CONSTRAINT `bookings_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(928): CodeIgniter\Database\MySQLi\Connection->execute('CREATE TABLE `bookings` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`room_id` INT NOT NULL,
+	`user_id` INT NOT NULL,
+	`title` VARCHAR(150) NOT NULL,
+	`start_time` DATETIME NULL,
+	`end_time` DATETIME NULL,
+	`status` enum(\'pending\',\'approved\',\'cancelled\') NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_bookings` PRIMARY KEY(`id`),
+	CONSTRAINT `bookings_room_id_foreign` FOREIGN KEY (`room_id`) REFERENCES `rooms`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+	CONSTRAINT `bookings_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci')
+ 3 SYSTEMPATH\Database\BaseConnection.php(845): CodeIgniter\Database\BaseConnection->simpleQuery('CREATE TABLE `bookings` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`room_id` INT NOT NULL,
+	`user_id` INT NOT NULL,
+	`title` VARCHAR(150) NOT NULL,
+	`start_time` DATETIME NULL,
+	`end_time` DATETIME NULL,
+	`status` enum(\'pending\',\'approved\',\'cancelled\') NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_bookings` PRIMARY KEY(`id`),
+	CONSTRAINT `bookings_room_id_foreign` FOREIGN KEY (`room_id`) REFERENCES `rooms`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+	CONSTRAINT `bookings_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci')
+ 4 SYSTEMPATH\Database\Forge.php(574): CodeIgniter\Database\BaseConnection->query('CREATE TABLE `bookings` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`room_id` INT NOT NULL,
+	`user_id` INT NOT NULL,
+	`title` VARCHAR(150) NOT NULL,
+	`start_time` DATETIME NULL,
+	`end_time` DATETIME NULL,
+	`status` enum(\'pending\',\'approved\',\'cancelled\') NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_bookings` PRIMARY KEY(`id`),
+	CONSTRAINT `bookings_room_id_foreign` FOREIGN KEY (`room_id`) REFERENCES `rooms`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+	CONSTRAINT `bookings_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci')
+ 5 APPPATH\Database\Migrations\2026-12-15-140317_CreateBookingsTable.php(48): CodeIgniter\Database\Forge->createTable('bookings')
+ 6 SYSTEMPATH\Database\MigrationRunner.php(1024): App\Database\Migrations\CreateBookingsTable->up()
+ 7 SYSTEMPATH\Database\MigrationRunner.php(202): CodeIgniter\Database\MigrationRunner->migrate('up', Object(stdClass))
+ 8 APPPATH\Controllers\Setup.php(13): CodeIgniter\Database\MigrationRunner->latest()
+ 9 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->index()
+10 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+11 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+12 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+13 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+14 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ERROR - 2026-12-15 14:55:23 --> Referencing column 'room_id' and referenced column 'id' in foreign key constraint 'bookings_room_id_foreign' are incompatible.
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 331.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(331): mysqli->query('CREATE TABLE `bookings` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`room_id` INT NOT NULL,
+	`user_id` INT NOT NULL,
+	`title` VARCHAR(150) NOT NULL,
+	`start_time` DATETIME NULL,
+	`end_time` DATETIME NULL,
+	`status` enum(\'pending\',\'approved\',\'cancelled\') NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_bookings` PRIMARY KEY(`id`),
+	CONSTRAINT `bookings_room_id_foreign` FOREIGN KEY (`room_id`) REFERENCES `rooms`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+	CONSTRAINT `bookings_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(928): CodeIgniter\Database\MySQLi\Connection->execute('CREATE TABLE `bookings` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`room_id` INT NOT NULL,
+	`user_id` INT NOT NULL,
+	`title` VARCHAR(150) NOT NULL,
+	`start_time` DATETIME NULL,
+	`end_time` DATETIME NULL,
+	`status` enum(\'pending\',\'approved\',\'cancelled\') NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_bookings` PRIMARY KEY(`id`),
+	CONSTRAINT `bookings_room_id_foreign` FOREIGN KEY (`room_id`) REFERENCES `rooms`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+	CONSTRAINT `bookings_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci')
+ 3 SYSTEMPATH\Database\BaseConnection.php(845): CodeIgniter\Database\BaseConnection->simpleQuery('CREATE TABLE `bookings` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`room_id` INT NOT NULL,
+	`user_id` INT NOT NULL,
+	`title` VARCHAR(150) NOT NULL,
+	`start_time` DATETIME NULL,
+	`end_time` DATETIME NULL,
+	`status` enum(\'pending\',\'approved\',\'cancelled\') NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_bookings` PRIMARY KEY(`id`),
+	CONSTRAINT `bookings_room_id_foreign` FOREIGN KEY (`room_id`) REFERENCES `rooms`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+	CONSTRAINT `bookings_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci')
+ 4 SYSTEMPATH\Database\Forge.php(574): CodeIgniter\Database\BaseConnection->query('CREATE TABLE `bookings` (
+	`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+	`room_id` INT NOT NULL,
+	`user_id` INT NOT NULL,
+	`title` VARCHAR(150) NOT NULL,
+	`start_time` DATETIME NULL,
+	`end_time` DATETIME NULL,
+	`status` enum(\'pending\',\'approved\',\'cancelled\') NULL,
+	`created_at` DATETIME NULL,
+	CONSTRAINT `pk_bookings` PRIMARY KEY(`id`),
+	CONSTRAINT `bookings_room_id_foreign` FOREIGN KEY (`room_id`) REFERENCES `rooms`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+	CONSTRAINT `bookings_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci')
+ 5 APPPATH\Database\Migrations\2026-12-15-140317_CreateBookingsTable.php(48): CodeIgniter\Database\Forge->createTable('bookings')
+ 6 SYSTEMPATH\Database\MigrationRunner.php(1024): App\Database\Migrations\CreateBookingsTable->up()
+ 7 SYSTEMPATH\Database\MigrationRunner.php(202): CodeIgniter\Database\MigrationRunner->migrate('up', Object(stdClass))
+ 8 APPPATH\Controllers\Setup.php(13): CodeIgniter\Database\MigrationRunner->latest()
+ 9 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->index()
+10 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+11 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+12 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+13 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+14 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 15:10:18 --> Error: Class "App\Database\Seeds\UserSeeder" not found
+[Method: GET, Route: setup/userSeed]
+in SYSTEMPATH\Database\Seeder.php on line 154.
+ 1 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+ 2 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+ 3 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+ 4 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 15:12:37 --> Error: Class "App\Database\Seeds\UserSeeder" not found
+[Method: GET, Route: setup/userSeed]
+in SYSTEMPATH\Database\Seeder.php on line 154.
+ 1 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+ 2 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+ 3 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+ 4 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 15:13:36 --> Error: Class "App\Database\Seeds\UserSeeder" not found
+[Method: GET, Route: setup/userSeed]
+in SYSTEMPATH\Database\Seeder.php on line 154.
+ 1 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+ 2 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+ 3 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+ 4 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 15:17:28 --> Error: Class "App\Database\Seeds\UserSeeder" not found
+[Method: GET, Route: setup/userSeed]
+in SYSTEMPATH\Database\Seeder.php on line 154.
+ 1 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+ 2 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+ 3 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+ 4 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 5 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+ 6 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 7 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ERROR - 2026-12-15 15:19:12 --> Duplicate entry 'khanhnguyen06@gmail.com' for key 'users.email'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 331.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(331): mysqli->query('INSERT INTO `users` (`name`, `email`, `password`) VALUES (\'Nguyen Gia Khanh\', \'khanhnguyen06@gmail.com\', \'123\')', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(928): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `users` (`name`, `email`, `password`) VALUES (\'Nguyen Gia Khanh\', \'khanhnguyen06@gmail.com\', \'123\')')
+ 3 SYSTEMPATH\Database\BaseConnection.php(845): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `users` (`name`, `email`, `password`) VALUES (\'Nguyen Gia Khanh\', \'khanhnguyen06@gmail.com\', \'123\')')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(2363): CodeIgniter\Database\BaseConnection->query('INSERT INTO `users` (`name`, `email`, `password`) VALUES (:name:, :email:, :password:)', [...], false)
+ 5 APPPATH\Database\Seeds\UserSeeder.php(14): CodeIgniter\Database\BaseBuilder->insert([...])
+ 6 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+ 7 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+ 8 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+ 9 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+10 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 15:29:21 --> Error: Call to undefined function App\Database\Seeds\getFaker()
+[Method: GET, Route: setup/userSeed]
+in APPPATH\Database\Seeds\UserSeeder.php on line 9.
+ 1 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+ 2 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+ 3 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+ 4 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+ 5 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 6 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+ 7 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 8 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:30:33 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Gottlieb', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Gottlieb')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Gottlieb')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{freeEmailDomain}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{freeEmailDomain}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:30:33 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Hintz', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Hintz')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Hintz')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{freeEmailDomain}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{freeEmailDomain}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:30:33 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Skiles', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Skiles')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Skiles')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{freeEmailDomain}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{freeEmailDomain}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:30:33 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Bernhard', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Bernhard')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Bernhard')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{domainName}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{domainName}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:30:33 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Hills', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Hills')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Hills')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{freeEmailDomain}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{freeEmailDomain}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:31:14 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Gutkowski', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Gutkowski')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Gutkowski')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{freeEmailDomain}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{freeEmailDomain}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:32:50 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Pouros', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Pouros')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Pouros')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{freeEmailDomain}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{freeEmailDomain}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:33:20 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Pollich', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Pollich')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Pollich')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{freeEmailDomain}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{freeEmailDomain}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:33:20 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Senger', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Senger')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Senger')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{domainName}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{domainName}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:36:34 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Lockman', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Lockman')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Lockman')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{freeEmailDomain}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{freeEmailDomain}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+WARNING - 2026-12-15 15:36:34 --> [DEPRECATED] Use of "static" in callables is deprecated in APPPATH\Libraries\Faker\src\Faker\Provider\Base.php on line 357.
+ 1 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(357): call_user_func('static::randomLetter')
+ 2 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(408): Faker\Provider\Base::replaceWildcard('?Muller', '?', 'static::randomLetter')
+ 3 APPPATH\Libraries\Faker\src\Faker\Provider\Base.php(423): Faker\Provider\Base::lexify('?Muller')
+ 4 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(94): Faker\Provider\Base::bothify('?Muller')
+ 5 [internal function]: Faker\Provider\Internet->userName()
+ 6 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+ 7 APPPATH\Libraries\Faker\src\Faker\Generator.php(266): Faker\Generator->format('userName')
+ 8 [internal function]: Faker\Generator->callFormatWithMatches([...])
+ 9 APPPATH\Libraries\Faker\src\Faker\Generator.php(261): preg_replace_callback('/\\{\\{\\s?(\\w+)\\s?\\}\\}/u', [...], '{{userName}}@{{domainName}}')
+10 APPPATH\Libraries\Faker\src\Faker\Provider\Internet.php(40): Faker\Generator->parse('{{userName}}@{{domainName}}')
+11 [internal function]: Faker\Provider\Internet->email()
+12 APPPATH\Libraries\Faker\src\Faker\Generator.php(230): call_user_func_array([...], [])
+13 APPPATH\Libraries\Faker\src\Faker\Generator.php(276): Faker\Generator->format('email')
+14 APPPATH\Database\Seeds\UserSeeder.php(13): Faker\Generator->__get('email')
+15 SYSTEMPATH\Database\Seeder.php(155): App\Database\Seeds\UserSeeder->run()
+16 APPPATH\Controllers\Setup.php(31): CodeIgniter\Database\Seeder->call('App\\Database\\Seeds\\UserSeeder')
+17 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Setup->userSeed()
+18 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Setup))
+19 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+20 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+22 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 17:20:58 --> CodeIgniter\View\Exceptions\ViewException: Invalid file: "templates/main.php"
+[Method: GET, Route: home]
+in SYSTEMPATH\Exceptions\FrameworkException.php on line 39.
+ 1 SYSTEMPATH\View\View.php(226): CodeIgniter\Exceptions\FrameworkException::forInvalidFile('templates/main.php')
+ 2 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('templates/main', [], true)
+ 3 APPPATH\Controllers\Home.php(10): view('templates/main')
+ 4 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Home->index()
+ 5 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Home))
+ 6 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 7 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+ 8 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+ 9 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 17:36:40 --> ErrorException: Undefined variable $pendingCount
+[Method: GET, Route: home]
+in APPPATH\Views\templates\main.php on line 37.
+ 1 APPPATH\Views\templates\main.php(37): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $pendingCount', 'C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php', 37)
+ 2 SYSTEMPATH\View\View.php(238): include('C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php')
+ 3 SYSTEMPATH\View\View.php(241): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('templates/main', [], true)
+ 5 APPPATH\Controllers\Home.php(10): view('templates/main')
+ 6 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Home->index()
+ 7 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Home))
+ 8 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 17:37:03 --> ErrorException: Undefined variable $pendingCount
+[Method: GET, Route: home]
+in APPPATH\Views\templates\main.php on line 67.
+ 1 APPPATH\Views\templates\main.php(67): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $pendingCount', 'C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php', 67)
+ 2 SYSTEMPATH\View\View.php(238): include('C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php')
+ 3 SYSTEMPATH\View\View.php(241): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('templates/main', [], true)
+ 5 APPPATH\Controllers\Home.php(10): view('templates/main')
+ 6 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Home->index()
+ 7 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Home))
+ 8 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 17:37:34 --> ErrorException: Undefined variable $pendingCount
+[Method: GET, Route: home]
+in APPPATH\Views\templates\main.php on line 67.
+ 1 APPPATH\Views\templates\main.php(67): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $pendingCount', 'C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php', 67)
+ 2 SYSTEMPATH\View\View.php(238): include('C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php')
+ 3 SYSTEMPATH\View\View.php(241): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('templates/main', [], true)
+ 5 APPPATH\Controllers\Home.php(10): view('templates/main')
+ 6 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Home->index()
+ 7 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Home))
+ 8 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 17:38:14 --> ErrorException: Undefined variable $pendingCount
+[Method: GET, Route: home]
+in APPPATH\Views\templates\main.php on line 67.
+ 1 APPPATH\Views\templates\main.php(67): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $pendingCount', 'C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php', 67)
+ 2 SYSTEMPATH\View\View.php(238): include('C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php')
+ 3 SYSTEMPATH\View\View.php(241): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('templates/main', [], true)
+ 5 APPPATH\Controllers\Home.php(10): view('templates/main')
+ 6 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Home->index()
+ 7 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Home))
+ 8 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 17:38:19 --> ErrorException: Undefined variable $pendingCount
+[Method: GET, Route: home]
+in APPPATH\Views\templates\main.php on line 67.
+ 1 APPPATH\Views\templates\main.php(67): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $pendingCount', 'C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php', 67)
+ 2 SYSTEMPATH\View\View.php(238): include('C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php')
+ 3 SYSTEMPATH\View\View.php(241): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('templates/main', [], true)
+ 5 APPPATH\Controllers\Home.php(10): view('templates/main')
+ 6 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Home->index()
+ 7 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Home))
+ 8 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-15 17:38:30 --> ErrorException: Undefined variable $alertScript
+[Method: GET, Route: home]
+in APPPATH\Views\templates\main.php on line 208.
+ 1 APPPATH\Views\templates\main.php(208): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $alertScript', 'C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php', 208)
+ 2 SYSTEMPATH\View\View.php(238): include('C:\\laragon\\www\\du-an-ci4\\app\\Views\\templates\\main.php')
+ 3 SYSTEMPATH\View\View.php(241): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('templates/main', [], true)
+ 5 APPPATH\Controllers\Home.php(10): view('templates/main')
+ 6 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Home->index()
+ 7 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Home))
+ 8 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))

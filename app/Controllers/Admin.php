@@ -15,37 +15,36 @@ class Admin extends BaseController
         $roomModel    = new RoomModel();
         $bookingModel = new BookingModel();
 
-        $alertScript = '';
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $action = $_POST['admin_action'] ?? '';
-
+    $alertScript = (string) (session()->getFlashdata('alertScript') ?? '');
+        if ($this->request->is('post')) {
+            $action = $this->request->getPost('admin_action');
             if ($action === 'approve_booking') {
-                $bookingId = (int) ($_POST['booking_id'] ?? 0);
+                $bookingId = $this->request->getPost('booking_id');
                 if ($bookingId > 0) {
                     $bookingModel->update($bookingId, ['status' => 'approved']);
                     $alertScript = $this->swal('success', 'Thành công', 'Đã duyệt lịch đặt phòng!');
                 }
             } elseif ($action === 'delete_booking') {
-                $bookingId = (int) ($_POST['booking_id'] ?? 0);
+                $bookingId = $this->request->getPost('booking_id');
                 if ($bookingId > 0) {
                     $bookingModel->delete($bookingId);
                     $alertScript = $this->swal('success', 'Đã xóa', 'Đã xóa lịch đặt phòng.');
                 }
             } elseif ($action === 'delete_room') {
-                $roomId = (int) ($_POST['room_id'] ?? 0);
+                $roomId = $this->request->getPost('room_id');
                 if ($roomId > 0) {
                     $roomModel->delete($roomId);
                     $alertScript = $this->swal('success', 'Đã xóa', 'Đã xóa phòng họp.');
                 }
             } elseif ($action === 'change_role') {
-                $userId = (int) ($_POST['user_id'] ?? 0);
-                $role   = $_POST['role'] ?? 'user';
+                $userId = $this->request->getPost('user_id');
+                $role   = $this->request->getPost('role') ?? 'user';
                 if ($userId > 0 && in_array($role, ['user', 'admin'], true)) {
                     $userModel->update($userId, ['role' => $role]);
                     $alertScript = $this->swal('success', 'Cập nhật', 'Đã đổi quyền tài khoản thành ' . $role . '.');
                 }
             } elseif ($action === 'delete_user') {
-                $userId = (int) ($_POST['user_id'] ?? 0);
+                $userId = $this->request->getPost('user_id');
                 if ($userId > 0) {
                     $userModel->delete($userId);
                     $alertScript = $this->swal('success', 'Đã xóa', 'Đã xóa tài khoản.');
@@ -116,7 +115,9 @@ class Admin extends BaseController
                         })
                     ";
                     }
-                    return redirect()->to(base_url('admin'));
+                    return redirect()->to(base_url('admin'))->with('alertScript',
+                    "Swal.fire({ icon: 'success', title: 'Thêm phòng thành công', showConfirmButton: false, timer: 1500 });"
+                    );
                 }    
                 
             }
@@ -127,7 +128,7 @@ class Admin extends BaseController
         $roomModel   = new RoomModel();
         $id          = $id > 0 ? $id : (int) ($this->request->getGet('id') ?? 0);
         $room        = $roomModel->find($id);
-        $alertScript = (string) (session()->getFlashdata('alertScript') ?? '');
+        $alertScript = '';
 
         if ($id <= 0 || empty($room)) {
             return redirect()->to(base_url('admin'))->with(

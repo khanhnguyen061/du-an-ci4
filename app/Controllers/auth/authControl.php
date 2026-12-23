@@ -7,7 +7,6 @@ use App\Models\UserModel;
 use App\Config\Session;
 class authControl extends BaseController {
     public function login(){
-        $alertScript = session()->getFlashdata('alertScript') ?? '';
         if($this->request->is('post') && !empty($this->request->getPost())){
             $name = trim($this->request->getPost('name'));   
             $password =trim($this->request->getPost('password'));
@@ -38,6 +37,14 @@ class authControl extends BaseController {
             ";
             return view('templates/login', ['alertScript' => $alertScript]);
             }else{
+                $alertScript = "
+                Swal.fire({
+                icon: 'su',
+                title: 'Mat khau khong dung',
+                text: 'Vui long nhap lai',
+                confirmButtonText: 'Thu lai'
+                })
+                ";
                 $user_id = $userModel->where('name', $name)->first()['id'];
                 $user_name = $userModel->where('name', $name)->first()['name'];
                 $role = $userModel->where('name', $name)->first()['role'];
@@ -45,13 +52,19 @@ class authControl extends BaseController {
                 session()->set('user_name', $user_name);
                 session()->set('role', $role);
                 if($role=='admin'){
-                    return redirect()->to(base_url('admin'));
+                    return redirect()->to(base_url('admin'))->with(
+                'alertScript',
+                "Swal.fire({ icon: 'success', title: 'Đăng nhập thành công', showConfirmButton: false, timer: 1500 });"
+            );
                 } else {
-                    return redirect()->to(base_url('user'));
+                    return redirect()->to(base_url('user'))->with(
+                'alertScript',
+                "Swal.fire({ icon: 'success', title: 'Đăng nhập thành công', showConfirmButton: false, timer: 1500 });"
+            );
                 }
             }
         }
-        return view('templates/login',  ['alertScript' => $alertScript]);
+        return view('templates/login');
     }   
     public function register(){
         $alertScript = '';
@@ -120,21 +133,18 @@ class authControl extends BaseController {
         }
         return view('templates/register', ['alertScript' => $alertScript,]);
     } 
-    public function logout(){
-        $alertScript = '';
-        if($this->request->is('post') && !empty($this->request->getPost())){
-            $action = $this->request->getPost('logout_action');
-            if($action == 'logout'){
-            session()->destroy();
-                $alertScript = "
-                        Swal.fire({
-                        icon: 'success',
-                        title: 'Dang xuat thanh cong',
-                        confirmButtonText: 'Dong'
-                        })
-                    ";
-            }
-            return view('templates/home', ['alertScript' => $alertScript]);
-        }
+    public function logout()
+{
+    if ($this->request->is('post') && $this->request->getPost('logout_action') === 'logout') {
+        $session = session();
+        $session->remove(['user_id', 'user_name', 'role']);
+        $session->regenerate();
+        $session->setFlashdata(
+            'alertScript',
+            "Swal.fire({ icon: 'success', title: 'Đăng xuất thành công', showConfirmButton: false, timer: 1500 });"
+        );
     }
+
+    return redirect()->to(base_url('home'));
+}
 }

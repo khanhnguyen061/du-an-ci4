@@ -9,6 +9,8 @@ class Home extends BaseController
 {
     public function index()
     {
-        return view('templates/home');
+        $alertScript = (string) (session()->getFlashdata('alertScript') ?? '');
+        return view('templates/home',[
+        'alertScript' => $alertScript]);
     }
 }

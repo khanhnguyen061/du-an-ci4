@@ -8,7 +8,7 @@
                 <i class="bi bi-building-gear me-2 text-info"></i>Quản trị phòng họp
             </a>
             <div class="d-flex align-items-center gap-2">
-                <form method="post" action="<?= base_url('/home') ?>">
+                <form method="post" action="<?= base_url('/logout') ?>">
                     <input type="hidden" name="logout_action" value="logout">
                     <button type="submit" class="btn btn-danger btn-sm">
                     <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất

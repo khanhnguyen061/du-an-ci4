@@ -1,3 +1,6 @@
+<?php 
+$alertScript = (string) ($alertScript ?? '');
+?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -33,6 +36,8 @@
             </div>
         </div>
     </div>
-
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>    <?php if ($alertScript !== ''): ?>
+        <script><?= $alertScript ?></script>
+    <?php endif; ?>
 </body>
 </html>

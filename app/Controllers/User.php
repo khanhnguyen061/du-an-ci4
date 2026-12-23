@@ -14,6 +14,7 @@ class User extends BaseController{
         return (int) (session()->get('user_id') ?? 0);
     }
     public function index(){
+        $alertScript = session()->getFlashdata('alertScript') ?? '';
         $userId = (int) (session()->get('user_id') ?? 0);
         if ($userId <= 0) {
             return redirect()->to(base_url('login'));
@@ -29,7 +30,7 @@ class User extends BaseController{
 
         return view('templates/khachhang', [
             'bookings'    => $bookings,
-            'alertScript' => (string) (session()->getFlashdata('alertScript') ?? ''),
+            'alertScript' => $alertScript,
         ]);
     }
     public function insertBookings(){

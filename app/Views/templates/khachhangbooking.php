@@ -2,8 +2,9 @@
 $allRooms       = $allRooms ?? [];
 $selectedRoomId = (int) ($selectedRoomId ?? 0);
 $title          = (string) ($title ?? '');
-$startRaw       = (string) ($startRaw ?? '');
-$endRaw         = (string) ($endRaw ?? '');
+$bookingDate    = (string) ($bookingDate ?? date('Y-m-d'));
+$startTime      = (string) ($startTime ?? '');
+$endTime        = (string) ($endTime ?? '');
 $alertScript    = (string) ($alertScript ?? '');
 ?>
 <!DOCTYPE html>
@@ -29,10 +30,15 @@ $alertScript    = (string) ($alertScript ?? '');
                     <select id="room_id" name="room_id" class="form-select rounded-3" required>
                         <option value="">-- Chọn phòng --</option>
                         <?php foreach ($allRooms as $room): ?>
-                            <?php $rId = (int) ($room['id'] ?? 0); ?>
-                            <option value="<?= $rId ?>" <?= $rId === $selectedRoomId ? 'selected' : '' ?>>
+                            <?php
+                            $rId         = (int) ($room['id'] ?? 0);
+                            $isAvailable = ($room['status'] ?? '') === 'available';
+                            ?>
+                            <option value="<?= $rId ?>"
+                                <?= $rId === $selectedRoomId ? 'selected' : '' ?>
+                                <?= !$isAvailable ? 'disabled' : '' ?>>
                                 #<?= $rId ?> — <?= htmlspecialchars((string) ($room['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
-                                (<?= (int) ($room['capacity'] ?? 0) ?> người · <?= ($room['status'] ?? '') === 'available' ? 'Sẵn sàng' : 'Bảo trì' ?>)
+                                (<?= (int) ($room['capacity'] ?? 0) ?> người · <?= $isAvailable ? 'Sẵn sàng' : 'Bảo trì' ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -40,17 +46,34 @@ $alertScript    = (string) ($alertScript ?? '');
 
                 <div class="mb-3">
                     <label for="title" class="form-label fw-medium">Tiêu đề cuộc họp <span class="text-danger">*</span></label>
-                    <input type="text" id="title" name="title" class="form-control rounded-3" value="<?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nhập tiêu đề..." required>
+                    <input type="text" id="title" name="title" maxlength="150" class="form-control rounded-3"
+                           value="<?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nhập tiêu đề..." required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="start_time" class="form-label fw-medium">Thời gian bắt đầu <span class="text-danger">*</span></label>
-                    <input type="datetime-local" id="start_time" name="start_time" class="form-control rounded-3" value="<?= htmlspecialchars($startRaw, ENT_QUOTES, 'UTF-8') ?>" required>
+                    <label for="booking_date" class="form-label fw-medium">Ngày đặt <span class="text-danger">*</span></label>
+                    <input type="date" id="booking_date" name="start_date" class="form-control rounded-3"
+                           min="<?= date('Y-m-d') ?>"
+                           value="<?= htmlspecialchars($bookingDate, ENT_QUOTES, 'UTF-8') ?>" required>
+                </div>
+                <div class="mb-3">
+                    <label for="booking_date" class="form-label fw-medium">Ngày kết thúc <span class="text-danger">*</span></label>
+                    <input type="date" id="booking_date" name="end_date" class="form-control rounded-3"
+                           min="<?= date('Y-m-d') ?>"
+                           value="<?= htmlspecialchars($bookingDate, ENT_QUOTES, 'UTF-8') ?>" required>
                 </div>
 
-                <div class="mb-4">
-                    <label for="end_time" class="form-label fw-medium">Thời gian kết thúc <span class="text-danger">*</span></label>
-                    <input type="datetime-local" id="end_time" name="end_time" class="form-control rounded-3" value="<?= htmlspecialchars($endRaw, ENT_QUOTES, 'UTF-8') ?>" required>
+                <div class="row g-2 mb-4">
+                    <div class="col-sm-6">
+                        <label for="start_time" class="form-label fw-medium">Giờ bắt đầu <span class="text-danger">*</span></label>
+                        <input type="time" id="start_time" name="start_time" class="form-control rounded-3"
+                               value="<?= htmlspecialchars($startTime, ENT_QUOTES, 'UTF-8') ?>" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="end_time" class="form-label fw-medium">Giờ kết thúc <span class="text-danger">*</span></label>
+                        <input type="time" id="end_time" name="end_time" class="form-control rounded-3"
+                               value="<?= htmlspecialchars($endTime, ENT_QUOTES, 'UTF-8') ?>" required>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary w-100 rounded-3 fw-semibold">

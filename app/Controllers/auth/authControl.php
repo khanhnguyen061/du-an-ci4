@@ -7,12 +7,12 @@ use App\Models\UserModel;
 use App\Config\Session;
 class authControl extends BaseController {
     public function login(){
-        $alertScript = '';
+        $alertScript = session()->getFlashdata('alertScript') ?? '';
         if($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)){
             $name = trim($_POST['name']);   
             $password =trim($_POST['password']);
             $userModel = new UserModel();
-            //check user
+            $user = $userModel->where('name', $name)->first();
             if(!$userModel->where('name', $name)->first())
             {
                 $alertScript = "
@@ -26,10 +26,7 @@ class authControl extends BaseController {
             return view('templates/login', ['alertScript' => $alertScript]);
             }
             //check pass
-            if(!$userModel->where([
-                'password' => $password,
-                 'name' => $name
-            ])->first())
+            if(!password_verify($password,$user['password']))
             {
                 $alertScript = "
                 Swal.fire({
@@ -54,22 +51,17 @@ class authControl extends BaseController {
                 }
             }
         }
-        return view('templates/login');
+        return view('templates/login',  ['alertScript' => $alertScript]);
     }   
     public function register(){
         $alertScript = '';
         if($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)){
-            $data = array(
-                'name' => trim($_POST['name']),
-                'email' => trim($_POST['email']),
-                'password' => trim($_POST['password']),
-            );
-            
-
             $password = trim($_POST['password']);
+            $name = trim($_POST['name']);
+            $email = trim($_POST['email']);
             $checkpassword = trim($_POST['confirm_password']);
             $userModel = new UserModel();
-            if($userModel->where('name', $data['name'])->first()){
+            if($userModel->where('name', $name)->first()){
                 $alertScript = "
                 Swal.fire({
                 icon: 'error',
@@ -80,7 +72,7 @@ class authControl extends BaseController {
             ";
             return view('templates/register', ['alertScript' => $alertScript]);
             }
-            if($userModel->where('email', $data['email'])->first()){
+            if($userModel->where('email', $email)->first()){
                 $alertScript = "
                 Swal.fire({
                 icon: 'error',
@@ -102,18 +94,17 @@ class authControl extends BaseController {
             ";
             return view('templates/register', ['alertScript' => $alertScript]);
             }
-
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+            $data = array(
+                            'name' => trim($_POST['name']),
+                            'email' => trim($_POST['email']),
+                            'password' => $hashedPassword,
+                        );
             if($userModel->insert($data)){
-                $alertScript = "
-                Swal.fire({
-                icon: 'success',
-                title: 'Dang ky thanh cong',
-                text: 'Dang chuyen huong...',
-                showConfirmButton: false,
-                timer: 1500
-                })
-            ";
-            return redirect()->to(base_url('login'));
+            return redirect()->to(base_url('login'))->with(
+                'alertScript',
+                "Swal.fire({ icon: 'success', title: 'Đăng ký thành công', text: 'Bạn có thể đăng nhập ngay.', showConfirmButton: false, timer: 1500 });"
+            );
             } else {
                 $alertScript = "
                 Swal.fire({

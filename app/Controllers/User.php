@@ -142,13 +142,13 @@ class User extends BaseController{
     }
     public function deleteBooking()
     {
+        $bookingId    = (int) ($this->request->getPost('booking_id') ?? 0);
+        $bookingModel = new BookingModel();
         $userId = $this->currentUserId();
         if ($userId <= 0) {
             return redirect()->to(base_url('login'));
         }
-
-        $bookingId    = (int) ($this->request->getPost('booking_id') ?? 0);
-        $bookingModel = new BookingModel();
+        
         $booking      = $bookingModel->where('id', $bookingId)->where('user_id', $userId)->first();
 
         if ($bookingId <= 0 || empty($booking)) {
@@ -176,4 +176,4 @@ class User extends BaseController{
     {
         
     }
-}
+}   

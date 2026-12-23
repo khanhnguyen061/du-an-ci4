@@ -39,9 +39,31 @@
 
     <button type="submit">Dang ky</button>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <?php if (!empty($alertScript)): ?>
+  <script>
+    const pass = document.getElementById('password');
+    const confirmPass = document.getElementById('confirm_password');
+    const passError = document.getElementById('pass-error');
+    const form = document.querySelector('form');
+
+    function checkMatch() {
+      if (!confirmPass.value) {
+        passError.style.display = 'none';
+        return true;
+      }
+      const ok = pass.value === confirmPass.value;
+      passError.style.display = ok ? 'none' : 'block';
+      return ok;
+    }
+
+    pass?.addEventListener('input', checkMatch);
+    confirmPass?.addEventListener('input', checkMatch);
+    form?.addEventListener('submit', (e) => {
+      if (!checkMatch()) e.preventDefault();
+    });
+  </script>
+
+  <?php if ($alertScript !== ''): ?>
     <script><?= $alertScript ?></script>
-    <?php endif; ?>
+  <?php endif; ?>
 </body>
 </html>

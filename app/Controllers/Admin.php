@@ -91,13 +91,13 @@ class Admin extends BaseController
     }
     public function insertRoom(){  
             $alertScript = '';
-            if($_SERVER['REQUEST_METHOD']==='POST'){
-                $admin_action = $_POST['admin_action']; 
+            if($this->request->is('post')){
+                $admin_action = $this->request->getPost('admin_action'); 
                 if($admin_action == 'add_room'){
-                    $name = $_POST['name'];
-                    $capacity = $_POST['capacity'];
-                    $location = $_POST['location'];
-                    $status = $_POST['status'];
+                    $name = $this->request->getPost('name');
+                    $capacity = $this->request->getPost('capacity');
+                    $location = $this->request->getPost('location');
+                    $status = $this->request->getPost('status');
                     $data = [
                         'name' => $name,
                         'capacity' => $capacity,

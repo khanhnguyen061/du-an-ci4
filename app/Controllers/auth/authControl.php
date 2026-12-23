@@ -8,9 +8,9 @@ use App\Config\Session;
 class authControl extends BaseController {
     public function login(){
         $alertScript = session()->getFlashdata('alertScript') ?? '';
-        if($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)){
-            $name = trim($_POST['name']);   
-            $password =trim($_POST['password']);
+        if($this->request->is('post') && !empty($this->request->getPost())){
+            $name = trim($this->request->getPost('name'));   
+            $password =trim($this->request->getPost('password'));
             $userModel = new UserModel();
             $user = $userModel->where('name', $name)->first();
             if(!$userModel->where('name', $name)->first())
@@ -55,11 +55,12 @@ class authControl extends BaseController {
     }   
     public function register(){
         $alertScript = '';
-        if($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)){
-            $password = trim($_POST['password']);
-            $name = trim($_POST['name']);
-            $email = trim($_POST['email']);
-            $checkpassword = trim($_POST['confirm_password']);
+        $this->request->getPost('confirm_password');
+        if($this->request->is('post') && !empty($this->request->getPost())){
+            $password = $this->request->getPost('password');
+            $name = $this->request->getPost('name');
+            $email = $this->request->getPost('email');
+            $checkpassword = $this->request->getPost('confirm_password');
             $userModel = new UserModel();
             if($userModel->where('name', $name)->first()){
                 $alertScript = "
@@ -96,8 +97,8 @@ class authControl extends BaseController {
             }
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
             $data = array(
-                            'name' => trim($_POST['name']),
-                            'email' => trim($_POST['email']),
+                            'name' => $name,
+                            'email' => $email,
                             'password' => $hashedPassword,
                         );
             if($userModel->insert($data)){
@@ -121,8 +122,8 @@ class authControl extends BaseController {
     } 
     public function logout(){
         $alertScript = '';
-        if($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)){
-            $action = $_POST['logout_action'];
+        if($this->request->is('post') && !empty($this->request->getPost())){
+            $action = $this->request->getPost('logout_action');
             if($action == 'logout'){
             session()->destroy();
                 $alertScript = "

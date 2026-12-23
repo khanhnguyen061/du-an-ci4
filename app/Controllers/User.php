@@ -42,13 +42,13 @@ class User extends BaseController{
         $startRaw       = '';
         $endRaw         = '';
         $alertScript    = '';   
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if($_POST['user_action'] == 'add_booking'){
-                $roomId = (int)($_POST['room_id'] ?? 0);
+        if ($this->request->is('post')) {
+            if($this->request->getPost('user_action') == 'add_booking'){
+                $roomId = $this->request->getPost('room_id');
                 $selectedRoomId = $roomId;
-                $title = trim($_POST['title'] ?? '');
-                $startRaw = trim($_POST['start_time'] ?? '');
-                $endRaw = trim($_POST['end_time'] ?? '');
+                $title = $this->request->getPost('title');
+                $startRaw = $this->request->getPost('start_time');
+                $endRaw = $this->request->getPost('end_time');
 
                 $startTs = strtotime($startRaw);
                 $endTs = strtotime($endRaw);

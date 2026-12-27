@@ -6,5 +6,5 @@ class RoomModel extends Model
 {
     protected $table = 'rooms';
     protected $primaryKey = 'id';
-    protected $allowedFields = ['name', 'capacity', 'location', 'status'];
+    protected $allowedFields = ['name', 'capacity', 'location', 'status', 'img'];
 }

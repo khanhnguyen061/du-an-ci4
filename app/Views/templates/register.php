@@ -38,6 +38,9 @@
     </div>
 
     <button type="submit">Dang ky</button>
+    <p class="form-footer" style="margin: 20px;">
+      Có tài khoản? <a href="<?= base_url('login/') ?>">đăng nhập</a>
+    </p>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const pass = document.getElementById('password');

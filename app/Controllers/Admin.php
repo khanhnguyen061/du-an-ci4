@@ -15,46 +15,55 @@ class Admin extends BaseController
         $roomModel    = new RoomModel();
         $bookingModel = new BookingModel();
 
-    $alertScript = (string) (session()->getFlashdata('alertScript') ?? '');
+        $alertScript = (string) (session()->getFlashdata('alertScript') ?? '');
         if ($this->request->is('post')) {
             $action = $this->request->getPost('admin_action');
             if ($action === 'approve_booking') {
-                $bookingId = $this->request->getPost('booking_id');
+                $bookingId = (int) $this->request->getPost('booking_id');
                 if ($bookingId > 0) {
                     $bookingModel->update($bookingId, ['status' => 'approved']);
                     $alertScript = $this->swal('success', 'Thành công', 'Đã duyệt lịch đặt phòng!');
                 }
             } elseif ($action === 'delete_booking') {
-                $bookingId = $this->request->getPost('booking_id');
+                $bookingId = (int) $this->request->getPost('booking_id');
                 if ($bookingId > 0) {
                     $bookingModel->delete($bookingId);
                     $alertScript = $this->swal('success', 'Đã xóa', 'Đã xóa lịch đặt phòng.');
                 }
             } elseif ($action === 'delete_room') {
-                $roomId = $this->request->getPost('room_id');
+                $roomId = (int) $this->request->getPost('room_id');
                 if ($roomId > 0) {
-                    $roomModel->delete($roomId);
-                    $alertScript = $this->swal('success', 'Đã xóa', 'Đã xóa phòng họp.');
+                    $room = $roomModel->find($roomId);
+                    if ($roomModel->delete($roomId)) {
+                        $this->deleteRoomImage($room['img'] ?? null);
+                        $alertScript = $this->swal('success', 'Đã xóa', 'Đã xóa phòng họp.');
+                    }
                 }
             } elseif ($action === 'change_role') {
-                $userId = $this->request->getPost('user_id');
-                $role   = $this->request->getPost('role') ?? 'user';
+                $userId = (int) $this->request->getPost('user_id');
+                $role   = (string) ($this->request->getPost('role') ?? 'user');
                 if ($userId > 0 && in_array($role, ['user', 'admin'], true)) {
                     $userModel->update($userId, ['role' => $role]);
                     $alertScript = $this->swal('success', 'Cập nhật', 'Đã đổi quyền tài khoản thành ' . $role . '.');
                 }
             } elseif ($action === 'delete_user') {
-                $userId = $this->request->getPost('user_id');
+                $userId = (int) $this->request->getPost('user_id');
                 if ($userId > 0) {
                     $userModel->delete($userId);
                     $alertScript = $this->swal('success', 'Đã xóa', 'Đã xóa tài khoản.');
                 }
             }
+
+            return redirect()->to(current_url())->with('alertScript', $alertScript);
         }
 
         // Lấy dữ liệu mới nhất sau khi xử lý POST
-        $allUser = $userModel->findAll();
-        $allRoom = $roomModel->findAll();
+        $allUser = $userModel
+            ->orderBy('id', 'DESC')
+            ->paginate(5, 'users'); // 5 tài khoản/trang, nhóm riêng 'users'
+
+        $userPager = $userModel->pager;
+        $allRoom   = $roomModel->findAll();
 
         $bookings = $bookingModel
             ->select('bookings.*, rooms.name as room_name, users.name as username')
@@ -72,14 +81,17 @@ class Admin extends BaseController
 
         $data = [
             'allUser'      => $allUser,
+            'userPager'    => $userPager,
             'allRoom'      => $allRoom,
             'rooms'        => $allRoom,
             'bookings'     => $bookings,
             'pendingCount' => $pendingCount,
             'alertScript'  => $alertScript,
         ];
-        return view('templates/include/header').view('templates/main', $data);
+
+        return view('templates/include/header') . view('templates/main', $data);
     }
+
     private function swal(string $icon, string $title, string $text): string
     {
         $safeIcon  = addslashes($icon);
@@ -88,41 +100,119 @@ class Admin extends BaseController
 
         return "Swal.fire({ icon: '{$safeIcon}', title: '{$safeTitle}', text: '{$safeText}' });";
     }
-    public function insertRoom(){  
-            $alertScript = '';
-            if($this->request->is('post')){
-                $admin_action = $this->request->getPost('admin_action'); 
-                if($admin_action == 'add_room'){
-                    $name = $this->request->getPost('name');
-                    $capacity = $this->request->getPost('capacity');
-                    $location = $this->request->getPost('location');
-                    $status = $this->request->getPost('status');
-                    $data = [
-                        'name' => $name,
-                        'capacity' => $capacity,
-                        'location' => $location,
-                        'status' => $status,
-                    ];
-                    $roomModel   = new RoomModel();
-                    if($roomModel->insert($data)){
-                        $alertScript = "
-                        Swal.fire({
-                        icon: 'success',
-                        title: 'Dang ky thanh cong',
-                        text: 'Dang chuyen huong...',
-                        showConfirmButton: false,
-                        timer: 1500
-                        })
-                    ";
-                    }
-                    return redirect()->to(base_url('admin'))->with('alertScript',
-                    "Swal.fire({ icon: 'success', title: 'Thêm phòng thành công', showConfirmButton: false, timer: 1500 });"
-                    );
-                }    
-                
-            }
-            return view('templates/main');
+
+    private function handleRoomImageUpload(?string &$errorMessage = null): ?string
+    {
+        $file = $this->request->getFile('room_image');
+        if (! $file || $file->getError() === UPLOAD_ERR_NO_FILE) {
+            return null;
         }
+
+        $valid = $this->validate([
+            'room_image' => [
+                'rules'  => 'uploaded[room_image]|max_size[room_image,2048]|ext_in[room_image,jpg,jpeg,png,webp]|mime_in[room_image,image/jpg,image/jpeg,image/png,image/webp]',
+                'errors' => [
+                    'uploaded' => 'Không nhận được file ảnh.',
+                    'max_size' => 'Ảnh phòng tối đa 2MB.',
+                    'ext_in'   => 'Chỉ chấp nhận đuôi JPG, JPEG, PNG, WEBP.',
+                    'mime_in'  => 'Định dạng ảnh không hợp lệ.',
+                ],
+            ],
+        ]);
+
+        if (! $valid) {
+            $errors       = $this->validator->getErrors();
+            $errorMessage = reset($errors) ?: 'Ảnh tải lên không hợp lệ.';
+            return false ? null : null;
+        }
+
+        if (! $file->isValid() || $file->hasMoved()) {
+            $errorMessage = 'File ảnh không hợp lệ hoặc đã được di chuyển.';
+            return null;
+        }
+
+        $targetDir = FCPATH . 'uploads/rooms';
+        if (! is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        $newName = $file->getRandomName();
+        $file->move($targetDir, $newName);
+
+        return 'uploads/rooms/' . $newName;
+    }
+
+    private function deleteRoomImage(?string $imgPath): void
+    {
+        if (! is_string($imgPath) || $imgPath === '') {
+            return;
+        }
+
+        $normalized = ltrim(str_replace('\\', '/', $imgPath), '/');
+        if (! str_starts_with($normalized, 'uploads/rooms/')) {
+            return;
+        }
+
+        $fullPath = FCPATH . $normalized;
+        if (is_file($fullPath)) {
+            @unlink($fullPath);
+        }
+    }
+
+    public function insertRoom()
+    {
+        if ($this->request->is('post')) {
+            $adminAction = $this->request->getPost('admin_action');
+            if ($adminAction === 'add_room') {
+                $name     = trim((string) $this->request->getPost('name'));
+                $capacity = (int) $this->request->getPost('capacity');
+                $location = trim((string) $this->request->getPost('location'));
+                $status   = (string) $this->request->getPost('status');
+
+                $data = [
+                    'name'     => $name,
+                    'capacity' => $capacity,
+                    'location' => $location,
+                    'status'   => in_array($status, ['available', 'maintenance'], true) ? $status : 'available',
+                ];
+
+                $uploadError = null;
+                $file        = $this->request->getFile('room_image');
+                if ($file && $file->getError() !== UPLOAD_ERR_NO_FILE) {
+                    $uploadedPath = $this->handleRoomImageUpload($uploadError);
+                    if ($uploadError !== null) {
+                        return redirect()->to(base_url('admin'))->withInput()->with(
+                            'alertScript',
+                            $this->swal('error', 'Lỗi ảnh', $uploadError)
+                        );
+                    }
+                    if ($uploadedPath !== null) {
+                        $data['img'] = $uploadedPath;
+                    }
+                }
+
+                $roomModel = new RoomModel();
+                if ($roomModel->insert($data)) {
+                    return redirect()->to(base_url('admin'))->with(
+                        'alertScript',
+                        "Swal.fire({ icon: 'success', title: 'Thêm phòng thành công', showConfirmButton: false, timer: 1500 });"
+                    );
+                }
+
+                if (! empty($data['img'])) {
+                    $this->deleteRoomImage($data['img']);
+                }
+
+                return redirect()->to(base_url('admin'))->withInput()->with(
+                    'alertScript',
+                    $this->swal('error', 'Thất bại', 'Không thể thêm phòng họp.')
+                );
+            }
+        }
+
+        return redirect()->to(base_url('admin'));
+    }
+
     public function editRoom(int $id = 0)
     {
         $roomModel   = new RoomModel();
@@ -162,12 +252,31 @@ class Admin extends BaseController
                         'status'   => in_array($status, ['available', 'maintenance'], true) ? $status : 'available',
                     ];
 
-                    $roomModel->update($id, $data);
+                    $oldImg      = $room['img'] ?? null;
+                    $uploadError = null;
+                    $file        = $this->request->getFile('room_image');
 
-                    return redirect()->to(base_url('admin'))->with(
-                        'alertScript',
-                        "Swal.fire({ icon: 'success', title: 'Thành công', text: 'Cập nhật phòng thành công!', showConfirmButton: false, timer: 1300 });"
-                    );
+                    if ($file && $file->getError() !== UPLOAD_ERR_NO_FILE) {
+                        $uploadedPath = $this->handleRoomImageUpload($uploadError);
+                        if ($uploadError !== null) {
+                            $room        = array_merge($room, $data);
+                            $alertScript = $this->swal('error', 'Lỗi ảnh', $uploadError);
+                        } elseif ($uploadedPath !== null) {
+                            $data['img'] = $uploadedPath;
+                        }
+                    }
+
+                    if ($alertScript === '') {
+                        $roomModel->update($id, $data);
+                        if (! empty($data['img'])) {
+                            $this->deleteRoomImage($oldImg);
+                        }
+
+                        return redirect()->to(base_url('admin'))->with(
+                            'alertScript',
+                            "Swal.fire({ icon: 'success', title: 'Thành công', text: 'Cập nhật phòng thành công!', showConfirmButton: false, timer: 1300 });"
+                        );
+                    }
                 }
             }
         }

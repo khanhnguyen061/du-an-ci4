@@ -34,90 +34,121 @@ class User extends BaseController{
         ]);
     }
     public function insertBookings(){
-        $roomModel    = new RoomModel();
-        $bookingModel = new BookingModel();
-        $currentUserId = session()->get('user_id');  
-        $allRooms = $roomModel->findAll();   
+        $roomModel     = new RoomModel();
+        $bookingModel  = new BookingModel();
+        $currentUserId = (int) (session()->get('user_id') ?? 0);
+
+        $allRooms       = $roomModel->findAll();
         $selectedRoomId = 0;
         $title          = '';
-        $startRaw       = '';
-        $endRaw         = '';
-        $alertScript    = '';   
-        if ($this->request->is('post')) {
-            if($this->request->getPost('user_action') == 'add_booking'){
-                $roomId = $this->request->getPost('room_id');
-                $selectedRoomId = $roomId;
-                $title = $this->request->getPost('title');
-                $startRaw = $this->request->getPost('start_time');
-                $endRaw = $this->request->getPost('end_time');
+        $startDate      = date('Y-m-d');
+        $endDate        = date('Y-m-d');
+        $startTime      = '';
+        $endTime        = '';
+        $alertScript    = '';
 
-                $startTs = strtotime($startRaw);
-                $endTs = strtotime($endRaw);
-                $checkTime = $endTs - $startTs; 
+        if ($this->request->is('post') && $this->request->getPost('user_action') === 'add_booking') {
+            $roomId         = (int) $this->request->getPost('room_id');
+            $selectedRoomId = $roomId;
+            $title          = $this->request->getPost('title');
+            $startDate      = trim((string) $this->request->getPost('start_date'));
+            $endDate        = trim((string) $this->request->getPost('end_date'));
+            $startTime      = trim((string) $this->request->getPost('start_time'));
+            $endTime        = trim((string) $this->request->getPost('end_time'));
 
-                if ($roomId <= 0 || $title === '' || !$startTs || !$endTs) {
+            $startTimeNorm = strlen($startTime) === 5 ? $startTime . ':00' : $startTime;
+            $endTimeNorm   = strlen($endTime) === 5 ? $endTime . ':00' : $endTime;
+
+            $startDt = \DateTime::createFromFormat('Y-m-d H:i:s', $startDate . ' ' . $startTimeNorm);
+            $endDt   = \DateTime::createFromFormat('Y-m-d H:i:s', $endDate . ' ' . $endTimeNorm);
+
+            $validStart = $startDt && $startDt->format('Y-m-d H:i:s') === ($startDate . ' ' . $startTimeNorm);
+            $validEnd   = $endDt && $endDt->format('Y-m-d H:i:s') === ($endDate . ' ' . $endTimeNorm);
+
+            if ($currentUserId <= 0) {
+                return redirect()->to(base_url('login'));
+            }
+
+            if ($roomId <= 0 || $title === '' || !$validStart || !$validEnd) {
+                $alertScript = "
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Thiếu thông tin',
+                        text: 'Vui lòng nhập đầy đủ thông tin, ngày và giờ hợp lệ!'
+                    });
+                ";
+            } elseif ($endDt <= $startDt) {
+                $alertScript = "
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Thời gian không hợp lệ',
+                        text: 'Thời gian kết thúc phải lớn hơn thời gian bắt đầu!'
+                    });
+                ";
+            } elseif (($endDt->getTimestamp() - $startDt->getTimestamp()) < 3600) {
+                $alertScript = "
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Không đặt được phòng',
+                        text: 'Giờ đặt phải tối thiểu 1 giờ!'
+                    });
+                ";
+            } else {
+                $room = $roomModel->find($roomId);
+                if (empty($room) || ($room['status'] ?? '') !== 'available') {
                     $alertScript = "
                         Swal.fire({
-                            icon: 'warning',
-                            title: 'Thiếu thông tin',
-                            text: 'Vui lòng nhập đầy đủ thông tin và thời gian hợp lệ!'
+                            icon: 'error',
+                            title: 'Phòng không khả dụng',
+                            text: 'Phòng không tồn tại hoặc đang bảo trì!'
                         });
                     ";
-                } elseif ($endTs <= $startTs) {
-                    $alertScript = "
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Thời gian không hợp lệ',
-                            text: 'Thời gian kết thúc phải lớn hơn thời gian bắt đầu!'
-                        });
-                    ";
-                } elseif($checkTime < 3600) {
+                } else {
+                    $startSql = $startDt->format('Y-m-d H:i:s');
+                    $endSql   = $endDt->format('Y-m-d H:i:s');
+
+                    $conflict = $bookingModel
+                        ->select('id')
+                        ->where('room_id', $roomId)
+                        ->whereIn('status', ['pending', 'approved'])
+                        ->groupStart()
+                            ->where('start_date <=', $endDate)
+                            ->where('end_date >=', $startDate)
+                        ->groupEnd()
+                        ->where('start_time <', $endSql)
+                        ->where('end_time >', $startSql)
+                        ->first();
+
+                    if (!empty($conflict)) {
                         $alertScript = "
                             Swal.fire({
                                 icon: 'error',
-                                title: 'Không đặt được phòng',
-                                text: 'Giờ đặt phải hơn 1h'
-                            });
-                        ";}
-                else {
-                    $room = $roomModel->where('id', $roomId)->first();
-                    if (empty($room) || $room['status'] !== 'available') {
-                        $alertScript = "
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Phòng không khả dụng',
-                                text: 'Phòng không tồn tại hoặc đang bảo trì!'
+                                title: 'Trùng lịch đặt phòng',
+                                text: 'Khoảng ngày/giờ từ {$startSql} đến {$endSql} đã bị trùng lịch, vui lòng chọn lại!'
                             });
                         ";
                     } else {
-                        $startSql = date('Y-m-d H:i:s', $startTs);
-                        $endSql = date('Y-m-d H:i:s', $endTs);
+                        $inserted = $bookingModel->insert([
+                            'room_id'    => $roomId,
+                            'start_date' => $startDate,
+                            'end_date'   => $endDate,
+                            'user_id'    => $currentUserId,
+                            'title'      => $title,
+                            'start_time' => $startSql,
+                            'end_time'   => $endSql,
+                            'status'     => 'pending',
+                        ]);
 
-                        $conflict = $bookingModel
-                            ->select('id')
-                            ->where('room_id', $roomId)
-                            ->where('status !=', 'cancelled')
-                            ->where('start_time <', $endSql)
-                            ->where('end_time >', $startSql)
-                            ->first();
-
-                        if (!empty($conflict)) {
+                        if ($inserted === false) {
+                            $errText = addslashes(implode(' | ', $bookingModel->errors() ?: ['Không thể lưu lịch đặt phòng.']));
                             $alertScript = "
                                 Swal.fire({
                                     icon: 'error',
-                                    title: 'Trùng lịch đặt phòng',
-                                    text: 'Khung giờ này đã bị trùng lịch, vui lòng chọn giờ hoặc phòng khác!'
+                                    title: 'Lưu thất bại',
+                                    text: '{$errText}'
                                 });
                             ";
                         } else {
-                            $bookingModel->insert([
-                                'room_id' => $roomId,
-                                'user_id' => $currentUserId,
-                                'title' => $title,
-                                'start_time' => $startSql,
-                                'end_time' => $endSql,
-                                'status' => 'pending',
-                            ]);
                             $alertScript = "
                                 Swal.fire({
                                     icon: 'success',
@@ -125,19 +156,25 @@ class User extends BaseController{
                                     text: 'Lịch đặt của bạn đang chờ quản trị viên duyệt.',
                                     showConfirmButton: false,
                                     timer: 1400
-                                })
+                                });
                             ";
+                            $title     = '';
+                            $startTime = '';
+                            $endTime   = '';
                         }
                     }
                 }
             }
         }
+
         return view('templates/khachhangbooking', [
-            'allRooms'        => $allRooms,
+            'allRooms'       => $allRooms,
             'selectedRoomId' => $selectedRoomId,
             'title'          => $title,
-            'startRaw'       => $startRaw,
-            'endRaw'         => $endRaw,
+            'startDate'      => $startDate,
+            'endDate'        => $endDate,
+            'startTime'      => $startTime,
+            'endTime'        => $endTime,
             'alertScript'    => $alertScript,
         ]);
     }

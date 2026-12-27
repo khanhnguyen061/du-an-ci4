@@ -7,6 +7,7 @@ use App\Models\UserModel;
 use App\Config\Session;
 class authControl extends BaseController {
     public function login(){
+        $alertScript = (string) (session()->getFlashdata('alertScript') ?? '');
         if($this->request->is('post') && !empty($this->request->getPost())){
             $name = trim($this->request->getPost('name'));   
             $password =trim($this->request->getPost('password'));
@@ -51,7 +52,8 @@ class authControl extends BaseController {
                 session()->set('user_id', $user_id);
                 session()->set('user_name', $user_name);
                 session()->set('role', $role);
-                if($role=='admin'){
+                session()->set('logged_in', true);
+                if($role=='admin' && session()->get('logged_in')==true){
                     return redirect()->to(base_url('admin'))->with(
                 'alertScript',
                 "Swal.fire({ icon: 'success', title: 'Đăng nhập thành công', showConfirmButton: false, timer: 1500 });"
@@ -64,7 +66,7 @@ class authControl extends BaseController {
                 }
             }
         }
-        return view('templates/login');
+        return view('templates/login', ['alertScript' => $alertScript]);
     }   
     public function register(){
         $alertScript = '';
@@ -134,17 +136,10 @@ class authControl extends BaseController {
         return view('templates/register', ['alertScript' => $alertScript,]);
     } 
     public function logout()
-{
-    if ($this->request->is('post') && $this->request->getPost('logout_action') === 'logout') {
-        $session = session();
-        $session->remove(['user_id', 'user_name', 'role']);
-        $session->regenerate();
-        $session->setFlashdata(
-            'alertScript',
-            "Swal.fire({ icon: 'success', title: 'Đăng xuất thành công', showConfirmButton: false, timer: 1500 });"
-        );
+    {
+        if ($this->request->is('post') && $this->request->getPost('logout_action') === 'logout') {
+            session()->destroy();
+        }
+        return redirect()->to(base_url('home'));
     }
-
-    return redirect()->to(base_url('home'));
-}
 }

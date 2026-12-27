@@ -1,0 +1,1 @@
+__ci_last_regenerate|i:1798017401;_ci_previous_url|s:32:"http://localhost/du-an-ci4/admin";__ci_vars|a:1:{s:11:"alertScript";s:3:"old";}user_id|s:2:"16";user_name|s:1:"4";role|s:5:"admin";logged_in|b:1;alertScript|s:107:"Swal.fire({ icon: 'success', title: 'Đăng nhập thành công', showConfirmButton: false, timer: 1500 });";

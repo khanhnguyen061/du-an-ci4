@@ -2,7 +2,16 @@
 /** @var array<int, array<string, mixed>> $bookings */
 $bookings    = $bookings ?? [];
 $alertScript = (string) ($alertScript ?? '');
+$startDate  = (string) ($bk['start_date'] ?? '');
+$endDate    = (string) ($bk['end_date'] ?? '');
+$startTime  = (string) ($bk['start_time'] ?? '');
+$endTime    = (string) ($bk['end_time'] ?? '');
+$startLabel = $startDate !== '' ? ($startDate . ' ' . substr($startTime, 11, 5)) : $startTime;
+$endLabel   = $endDate !== '' ? ($endDate . ' ' . substr($endTime, 11, 5)) : $endTime;
+
 ?>
+<td class="text-nowrap small"><?= htmlspecialchars(trim($startLabel), ENT_QUOTES, 'UTF-8') ?></td>
+<td class="text-nowrap small"><?= htmlspecialchars(trim($endLabel), ENT_QUOTES, 'UTF-8') ?></td>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -19,17 +28,17 @@ $alertScript = (string) ($alertScript ?? '');
             <a class="navbar-brand fw-semibold" href="<?= base_url('user') ?>">
                 <i class="bi bi-calendar2-check me-2 text-info"></i>Trang cá nhân
             </a>
-            <div class="d-flex align-items-center gap-2">
-                <a class="btn btn-outline-light btn-sm" href="<?= base_url('user/listroom') ?>">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <a class="btn btn-outline-light btn-sm d-inline-flex align-items-center" href="<?= base_url('user/listroom') ?>">
                     <i class="bi bi-door-open me-1"></i>Danh sách phòng
                 </a>
-                <a class="btn btn-primary btn-sm" href="<?= base_url('user/insertBooking') ?>">
+                <a class="btn btn-primary btn-sm d-inline-flex align-items-center" href="<?= base_url('user/insertBooking') ?>">
                     <i class="bi bi-plus-lg me-1"></i>Thêm lịch đặt mới
                 </a>
-                <form method="post" action="<?= base_url('home') ?>" class="d-inline">
+                <form method="post" action="<?= base_url('home') ?>" class="d-inline-flex align-items-center m-0">
                     <?= csrf_field() ?>
                     <input type="hidden" name="logout_action" value="logout">
-                    <button type="submit" class="btn btn-danger btn-sm">
+                    <button type="submit" class="btn btn-danger btn-sm d-inline-flex align-items-center text-nowrap">
                         <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
                     </button>
                 </form>

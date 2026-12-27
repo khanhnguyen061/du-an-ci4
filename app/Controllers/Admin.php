@@ -287,4 +287,76 @@ class Admin extends BaseController
             'alertScript' => $alertScript,
         ]);
     }
+    public function roomDetail(int $id = 0)
+    {
+        $roomModel = new RoomModel();
+        $room      = $roomModel->find($id);
+
+        if ($id <= 0 || empty($room)) {
+            return redirect()->to(base_url('admin'))->with(
+                'alertScript',
+                $this->swal('error', 'Không tìm thấy', 'Phòng họp không tồn tại.')
+            );
+        }
+
+        $bookingModel = new BookingModel();
+        $bookings     = $bookingModel
+            ->select('bookings.*, users.name as username')
+            ->join('users', 'users.id = bookings.user_id', 'left')
+            ->where('bookings.room_id', $id)
+            ->orderBy('bookings.id', 'DESC')
+            ->findAll();
+
+        return view('templates/include/header') . view('templates/room_detail', [
+            'room'     => $room,
+            'bookings' => $bookings,
+        ]);
+    }
+    public function filterRooms()
+    {
+        $keyword  = trim((string) $this->request->getGet('q'));
+        $capacity = (int) $this->request->getGet('capacity');
+        $status   = (string) $this->request->getGet('status');
+
+        $roomModel = new RoomModel();
+
+        if ($keyword !== '') {
+            $roomModel->groupStart()
+                ->like('name', $keyword)
+                ->orLike('location', $keyword)
+                ->groupEnd();
+        }
+
+        if ($capacity > 0) {
+            $roomModel->where('capacity >=', $capacity);
+        }
+
+        if (in_array($status, ['available', 'maintenance'], true)) {
+            $roomModel->where('status', $status);
+        }
+
+        $rooms = $roomModel->orderBy('id', 'DESC')->findAll();
+
+        $items = array_map(static function (array $room): array {
+            $id      = (int) ($room['id'] ?? 0);
+            $imgPath = trim((string) ($room['img'] ?? ''));
+
+            return [
+                'id'         => $id,
+                'name'       => (string) ($room['name'] ?? ''),
+                'capacity'   => (int) ($room['capacity'] ?? 0),
+                'location'   => (string) ($room['location'] ?? ''),
+                'status'     => (string) ($room['status'] ?? 'available'),
+                'img_url'    => $imgPath !== '' ? base_url($imgPath) : '',
+                'detail_url' => base_url('admin/roomDetail/' . $id),
+                'edit_url'   => base_url('admin/roomEdit/' . $id),
+            ];
+        }, $rooms);
+
+        return $this->response->setStatusCode(200)->setJSON([
+            'ok'    => true,
+            'total' => count($items),
+            'rooms' => $items,
+        ]);
+    }
 }

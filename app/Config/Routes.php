@@ -17,4 +17,5 @@ $routes->post('user/deleteBooking', 'User::deleteBooking');
 $routes->post('user/editBooking', 'User::editBooking');
 $routes->get('/admin', 'Admin::index', ['filter' => 'auth']);
 $routes->get('/user', 'User::index', ['filter' => 'authUser']);
-
+$routes->get('roomDetail/(:num)', 'Admin::roomDetail/$1');
+$routes->get('/admin/rooms/filter', 'Admin::filterRooms');

@@ -9,7 +9,23 @@
                 <i class="bi bi-plus-lg me-1"></i>Thêm phòng họp
             </button>
         </div>
-
+        <div class="px-3 py-2 bg-light border-bottom">
+            <div class="row g-2 align-items-center">
+                <div class="col-12 col-md-5">
+                    <input type="search" id="roomFilterQ" class="form-control form-control-sm" placeholder="Tìm tên hoặc vị trí...">
+                </div>
+                <div class="col-6 col-md-3">
+                    <input type="number" id="roomFilterCap" class="form-control form-control-sm" min="0" placeholder="Sức chứa ≥">
+                </div>
+                <div class="col-6 col-md-4">
+                    <select id="roomFilterStatus" class="form-select form-select-sm">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="available">Sẵn sàng</option>
+                        <option value="maintenance">Bảo trì</option>
+                    </select>
+                </div>
+            </div>
+        </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -24,7 +40,7 @@
                             <th class="text-end pe-3">Thao tác</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="roomTableBody">
                         <?php $roomList = $rooms ?? $allRoom ?? []; ?>
                         <?php if (!empty($roomList)): ?>
                             <?php foreach ($roomList as $room): ?>
@@ -62,7 +78,9 @@
                                         <a class="btn btn-outline-secondary btn-sm" href="<?= base_url('admin/roomEdit/' . $roomId) ?>">
                                             <i class="bi bi-pencil"></i> Sửa
                                         </a>
-
+                                        <a class="btn btn-outline-primary btn-sm" href="<?= base_url('admin/roomDetail/' . $roomId) ?>">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
                                         <form method="post" action="" class="d-inline">
                                             <?= csrf_field() ?>
                                             <input type="hidden" name="admin_action" value="delete_room">
@@ -192,5 +210,170 @@
             resetPreview();
         });
     }
+})();
+</script>
+
+<script>
+(() => {
+    const tbody    = document.getElementById('roomTableBody');
+    const qInput   = document.getElementById('roomFilterQ');
+    const capInput = document.getElementById('roomFilterCap');
+    const stSelect = document.getElementById('roomFilterStatus');
+
+    if (!tbody || !qInput || !capInput || !stSelect) return;
+
+    const csrfName     = '<?= csrf_token() ?>';
+    const csrfHash     = '<?= csrf_hash() ?>';
+    const filterUrl    = '<?= base_url('admin/rooms/filter') ?>';
+    const deleteAction = '<?= current_url() ?>';
+
+    let controller = null;
+    let timer = null;
+
+    const renderRooms = (rooms) => {
+        tbody.replaceChildren();
+
+        if (!rooms.length) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 7;
+            td.className = 'text-center py-4 text-secondary';
+            td.textContent = 'Không có phòng phù hợp.';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            return;
+        }
+
+        for (const r of rooms) {
+            const tr = document.createElement('tr');
+
+            const tdId = document.createElement('td');
+            tdId.className = 'ps-3 text-secondary';
+            tdId.textContent = `#${r.id}`;
+
+            const tdImg = document.createElement('td');
+            if (r.img_url) {
+                const img = document.createElement('img');
+                img.src = r.img_url;
+                img.alt = r.name || 'Phòng họp';
+                img.className = 'rounded-2 border object-fit-cover';
+                img.style.cssText = 'width:56px;height:40px;';
+                tdImg.appendChild(img);
+            } else {
+                const box = document.createElement('div');
+                box.className = 'rounded-2 border bg-light text-secondary d-inline-flex align-items-center justify-content-center';
+                box.style.cssText = 'width:56px;height:40px;';
+                box.innerHTML = '<i class="bi bi-image"></i>';
+                tdImg.appendChild(box);
+            }
+
+            const tdName = document.createElement('td');
+            tdName.className = 'fw-semibold';
+            tdName.textContent = r.name;
+
+            const tdCap = document.createElement('td');
+            tdCap.textContent = `${r.capacity} người`;
+
+            const tdLoc = document.createElement('td');
+            tdLoc.textContent = r.location;
+
+            const tdStatus = document.createElement('td');
+            const badge = document.createElement('span');
+            if (r.status === 'available') {
+                badge.className = 'badge rounded-pill bg-success-subtle text-success';
+                badge.textContent = 'Sẵn sàng';
+            } else {
+                badge.className = 'badge rounded-pill bg-danger-subtle text-danger';
+                badge.textContent = 'Bảo trì';
+            }
+            tdStatus.appendChild(badge);
+
+            const tdAct = document.createElement('td');
+            tdAct.className = 'text-end pe-3 text-nowrap';
+
+            const editA = document.createElement('a');
+            editA.href = r.edit_url;
+            editA.className = 'btn btn-outline-secondary btn-sm me-1';
+            editA.innerHTML = '<i class="bi bi-pencil"></i> Sửa';
+
+            const detailA = document.createElement('a');
+            detailA.href = r.detail_url;
+            detailA.className = 'btn btn-outline-primary btn-sm me-1';
+            detailA.innerHTML = '<i class="bi bi-eye"></i>';
+
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = deleteAction;
+            form.className = 'd-inline';
+
+            const csrfInp = document.createElement('input');
+            csrfInp.type = 'hidden';
+            csrfInp.name = csrfName;
+            csrfInp.value = csrfHash;
+
+            const actInp = document.createElement('input');
+            actInp.type = 'hidden';
+            actInp.name = 'admin_action';
+            actInp.value = 'delete_room';
+
+            const idInp = document.createElement('input');
+            idInp.type = 'hidden';
+            idInp.name = 'room_id';
+            idInp.value = String(r.id);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-outline-danger btn-sm';
+            btn.innerHTML = '<i class="bi bi-trash"></i>';
+            btn.addEventListener('click', () => {
+                if (typeof confirmDelete === 'function') {
+                    confirmDelete(btn, 'Xóa vĩnh viễn phòng này?');
+                } else {
+                    form.submit();
+                }
+            });
+
+            form.append(csrfInp, actInp, idInp, btn);
+            tdAct.append(editA, detailA, form);
+
+            tr.append(tdId, tdImg, tdName, tdCap, tdLoc, tdStatus, tdAct);
+            tbody.appendChild(tr);
+        }
+    };
+
+    const fetchRooms = async () => {
+        if (controller) controller.abort();
+        controller = new AbortController();
+
+        const params = new URLSearchParams({
+            q: qInput.value.trim(),
+            capacity: capInput.value.trim(),
+            status: stSelect.value,
+        });
+
+        try {
+            const res = await fetch(`${filterUrl}?${params.toString()}`, {
+                signal: controller.signal,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            if (!res.ok) {
+                console.error('Filter HTTP error:', res.status);
+                return;
+            }
+            const json = await res.json();
+            if (json.ok) renderRooms(json.rooms || []);
+        } catch (err) {
+            if (err.name !== 'AbortError') console.error(err);
+        }
+    };
+
+    const scheduleFetch = () => {
+        clearTimeout(timer);
+        timer = setTimeout(fetchRooms, 200);
+    };
+
+    qInput.addEventListener('input', scheduleFetch);
+    capInput.addEventListener('input', scheduleFetch);
+    stSelect.addEventListener('change', fetchRooms);
 })();
 </script>
